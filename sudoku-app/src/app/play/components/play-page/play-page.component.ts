@@ -9,6 +9,7 @@ import { ButtonIcon } from '../../../shared/button-icon/button-icon.module';
 import { GameChooserService } from '../../services/game-chooser/game-chooser.service';
 import { CanDeactivateComponent } from '../../guards/can.leave.page.guard';
 import { AlertService } from '../../services/alert/alert.service';
+import { StopwatchMediatorService } from '../stopwatch/stopwatch.mediator.service';
 
 @Component({
   selector: 'app-play-page',
@@ -29,7 +30,8 @@ export class PlayPageComponent implements OnInit, CanDeactivateComponent {
     private router: Router,
     private tableMediatorSvc: TableMediatorService,
     private gameChooserSvc: GameChooserService,
-    private alertSvc: AlertService
+    private alertSvc: AlertService,
+    private stopwatchMediatorSvc: StopwatchMediatorService
   ) { }
 
   ngOnInit() {
@@ -44,21 +46,25 @@ export class PlayPageComponent implements OnInit, CanDeactivateComponent {
     if (this.sudokuLogicSvc.checkIfTableIsFullAndCorrect(this.sudokuTable)) {
       return true;
     }
+    this.stopwatchMediatorSvc.pauseTimer$.next();
     return this.alertSvc.showQuitAlert();
   }
 
   onResetClicked(): void {
-    this.alertSvc.showResetAlert({ yes: this.onConfirmResetGameClicked.bind(this) })
+    this.stopwatchMediatorSvc.pauseTimer$.next();
+    this.alertSvc.showResetAlert({ yes: this.onConfirmResetGameClicked.bind(this), no: this.onCancelResetGameClicked.bind(this) });
   }
 
   async onKeyPressed(digit: string) {
     this.tableMediatorSvc.updateCell$.next(digit);
     if (this.sudokuLogicSvc.checkIfTableIsFullAndCorrect(this.sudokuTable)) {
+      this.stopwatchMediatorSvc.pauseTimer$.next();
       this.alertSvc.showWonGameAlert({ no: this.goBackToMainPage.bind(this), yes: this.onConfirmNewGameClicked.bind(this) });
     }
   }
 
   private goBackToMainPage(): void {
+    this.stopwatchMediatorSvc.stopTimer$.next();
     this.router.navigateByUrl('');
   }
 
@@ -69,9 +75,25 @@ export class PlayPageComponent implements OnInit, CanDeactivateComponent {
 
   private onConfirmResetGameClicked(): void {
     this.sudokuLogicSvc.resetTable(this.sudokuTable);
+    this.stopwatchMediatorSvc.resetTimer$.next();
+  }
+
+  private onCancelResetGameClicked(): void {
+    this.stopwatchMediatorSvc.startTimer$.next();
   }
 
   private onConfirmNewGameClicked(): void {
     this.getNewTable();
+    this.stopwatchMediatorSvc.resetTimer$.next();
+  }
+
+  private onConfirmQuitGameClicked(): void {
+    debugger
+    this.stopwatchMediatorSvc.resetTimer$.next();
+  }
+
+  private onCancelQuitGameClicked(): void {
+    debugger
+    this.stopwatchMediatorSvc.startTimer$.next();
   }
 }

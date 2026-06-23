@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 import { AlertController } from '@ionic/angular';
 import { OverlayEventDetail } from '@ionic/core';
+import { StopwatchMediatorService } from '../../components/stopwatch/stopwatch.mediator.service';
 
 export interface AlertActions {
     no?: () => void,
@@ -9,7 +10,7 @@ export interface AlertActions {
 
 @Injectable()
 export class AlertService {
-    constructor(private alertCtrl: AlertController) { }
+    constructor(private alertCtrl: AlertController, private stopwatchMediatorSvc: StopwatchMediatorService) { }
 
     async showQuitAlert(): Promise<boolean> {
         const alert = await this.alertCtrl.create({
@@ -20,7 +21,7 @@ export class AlertService {
                 {
                     text: 'No',
                     cssClass: 'secondary-btn',
-                    handler: () => { }
+                    handler: () => { this.stopwatchMediatorSvc.startTimer$.next() }
                 },
                 {
                     text: 'Yes',
@@ -66,7 +67,8 @@ export class AlertService {
             buttons: [
                 {
                     text: 'No',
-                    cssClass: 'secondary-btn'
+                    cssClass: 'secondary-btn',
+                    handler: alertActions.no
                 },
                 {
                     text: 'Yes',
@@ -74,6 +76,7 @@ export class AlertService {
                 }
             ]
         });
+
         alert.present();
     }
 }

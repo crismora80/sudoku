@@ -15,9 +15,10 @@ import { GamesFileParserService } from './services/games-file-parser/games-file-
 import { GameChooserService } from './services/game-chooser/game-chooser.service';
 import { CanDeactivateGuard } from './guards/can.leave.page.guard';
 import { AlertService } from './services/alert/alert.service';
+import { StopwatchComponent } from './components/stopwatch/stopwatch.component';
 
 @NgModule({
-  declarations: [OnScreenKeyboardComponent, PlayPageComponent, TableComponent, TileComponent],
+  declarations: [OnScreenKeyboardComponent, PlayPageComponent, StopwatchComponent, TableComponent, TileComponent],
   imports: [
     CommonModule,
     IonicModule,

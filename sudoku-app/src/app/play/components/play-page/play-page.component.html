@@ -7,6 +7,7 @@
 </ion-header>
 
 <div class="content">
+    <app-stopwatch></app-stopwatch>
     <app-table [sudokuTable]="sudokuTable"></app-table>
     <app-on-screen-keyboard (keyPressed)="onKeyPressed($event)"></app-on-screen-keyboard>
     <app-button-icon class="action-button" [icon]="ButtonIcon.refresh" (click)="onResetClicked()"></app-button-icon>
